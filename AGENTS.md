@@ -53,8 +53,8 @@ Use these terms consistently; do not conflate them.
 
 ## Power BI Deneb Constraints (Do Not Regress)
 
-- **Do not use `denebContainer` or `containerSize()` in canvas size signals**: Referencing `denebContainer` or `containerSize()` in `minCanvasWidth` / `minCanvasHeight` / `width` / `height` crashes Deneb's React editor in Power BI (`"an error occurred in the editor"`).
-- **Keep canvas dimensions fixed (`1400 × 550`)**: `width` and `height` stay fixed at `minCanvasWidth` (`1400`) and `minCanvasHeight` (`550`) so the top toolbar (`toolbarOriginX`) remains centered during expand, zoom, and pan. Center `originX` (`((width - (datum.maxX - datum.minX + cardWidth)) / 2) - datum.minX`, without `max(40, ...)`) so the CEO starts centered under the toolbar.
+- **Omit top-level `width`/`height` and do not declare `denebContainer`, `width`, or `height` in `signals`**: Deneb 1.x and 2.0 automatically patch Power BI's visual container dimensions into Vega's built-in `width` and `height` signals when top-level `width`/`height` are omitted. Manually declaring `denebContainer` in `signals` collides with Deneb 2.0's injected `denebContainer` signal (`Duplicate signal name`) and crashes Deneb's editor. Outside Deneb (`preview.html`, `verify-layout.js`, `generate-screenshots.js`), the wrapper supplies default `width`/`height`.
+- **Keep `autosize: "none"` and center `originX`**: `toolbarOriginX` and `originX` (`((width - (datum.maxX - datum.minX + cardWidth)) / 2) - datum.minX`, without `max(40, ...)`) read Vega's built-in `width` so the toolbar and CEO stay centered across expand, zoom, pan, and container resizes.
 - **Guard `extent` signals against empty datasets**: Deneb may initialize the Vega view with `dataset = []` before Power BI data arrives. Vega's `extent` transform returns `[undefined, undefined]` (truthy!) on empty data; any expression reading `treeExtentX` / `treeExtentY` must check `isFinite(...)` to avoid `NaN`.
 
 ## Verification & Release Checklist
