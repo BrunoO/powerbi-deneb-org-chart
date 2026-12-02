@@ -105,6 +105,7 @@ Common recipes:
 - **Start in the standard horizontal tree:** `"name": "layoutMode", "value": "compact"` → `"value": "standard"`.
 - **Show employee IDs in tooltips:** `"name": "showIdInTooltip", "value": false` → `"value": true` (keep `false`: IDs can be confidential).
 - **Stack smaller teams too:** `"name": "gridThreshold", "value": 6` → `"value": 4`, for example.
+- **Fit your report's visual box:** Check the visual's **Format visual → General → Properties → Size** (`Width` & `Height`), subtract ~30 px for padding, and set both top-level `"width"` / `"height"` and the `minCanvasWidth` / `minCanvasHeight` signals to those values.
 
 ### 6. If Something Looks Wrong
 | Symptom | Most likely cause → fix |
@@ -113,6 +114,7 @@ Common recipes:
 | One giant card, or nonsense cards | Summarization is on: redo Step 3.3 — **Don't summarize** on *every* field in the **Values** data role. |
 | People attached to the wrong boss | Orphan `ParentID` (no matching `ID`) or duplicate `ID`s — the visual re-attaches strays under the root instead of crashing, so fix the data (see Limitations rules 1–3). |
 | "No data to display" message | The visual received zero rows: check the Deneb field mappings and any report-page or RLS filters. |
+| Visual doesn't fill the available space / leaves blank margins | The canvas is fixed at `1400 × 550` px by design (using Vega's `containerSize()` crashes Deneb's editor). In Power BI, check **Format visual → General → Properties → Size**, subtract ~30 px from Width and Height (for `"padding": 15`), and update **both** top-level `"width"` / `"height"` and signals `minCanvasWidth` / `minCanvasHeight` in the spec, then click **Apply**. |
 
 ---
 
@@ -128,6 +130,7 @@ You can adjust default behavior by editing the `signals` block at the top of [`d
 | **`gridThreshold`** | `6` | A team stacks into 2 columns when it has more direct reports than this **and none of them are managers** (mixed teams stay horizontal so peers never share a row with a colleague's reports). |
 | **`stackMinDepth`** | `2` | Keeps top executives (Level 1) horizontal even when stacking is enabled. |
 | **`zoomLevel`** | `1.0` | Starting zoom level (`0.4` to `1.6`). |
+| **`minCanvasWidth`** / **`minCanvasHeight`** | `1400` / `550` | Fixed canvas dimensions in pixels. Update together with top-level `"width"` / `"height"` to match your Power BI visual container size minus ~30 px padding (do not use `containerSize()`, which crashes Deneb's editor). |
 | **`showIdInTooltip`** | `false` | Show employee `ID` in the card hover tooltip (keep `false`: IDs can be confidential). |
 | **`showReportingLineInTooltip`** | `true` | Show full bottom-up line of managers up to the CEO in the card hover tooltip (`rawDepth > 1`). |
 | **`extraFilterIdx`** | `-1` | Selected `Extra 2` filter by rank (`-1` = All). Prefer the toolbar `Filter` button; only hand-edit to lock a report to one value. |

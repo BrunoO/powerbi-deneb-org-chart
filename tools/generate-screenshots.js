@@ -6,7 +6,18 @@ const rootDir = path.resolve(__dirname, '..');
 const specPath = path.join(rootDir, 'deneb-org-chart.json');
 const vegaJsPath = path.join(rootDir, 'node_modules/vega/build/vega.min.js');
 
-const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const chromeCandidates = [
+  process.env.CHROME_PATH,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser'
+].filter(Boolean);
+const chromePath = chromeCandidates.find(p => fs.existsSync(p));
+if (!chromePath) {
+  throw new Error(`Could not find Chrome/Chromium binary. Checked: ${chromeCandidates.join(', ')}`);
+}
 const vegaJs = fs.readFileSync(vegaJsPath, 'utf8');
 
 const scenes = [
@@ -16,12 +27,13 @@ const scenes = [
     width: 1730,
     height: 370,
     signals: {
-      enableStacking: false,
+      layoutMode: 'standard',
+      accordionMode: true,
       zoomLevel: 0.70,
       panX: 0,
       panY: 0,
-      expandedIds: '',
-      collapsedIds: '',
+      expandedIds: '\u001F',
+      collapsedIds: '\u001F',
       focusedId: null,
       focusedAncPath: '',
       hoveredId: null,
@@ -34,12 +46,13 @@ const scenes = [
     width: 2330,
     height: 490,
     signals: {
-      enableStacking: false,
+      layoutMode: 'standard',
+      accordionMode: true,
       zoomLevel: 0.85,
       panX: 420,
       panY: -5,
       expandedIds: '\u001F2\u001F6\u001F',
-      collapsedIds: '',
+      collapsedIds: '\u001F',
       focusedId: '18',
       focusedAncPath: '\u001F1\u001F2\u001F6\u001F18\u001F',
       hoveredId: '18',
@@ -48,16 +61,17 @@ const scenes = [
   },
   {
     name: 'org-chart-stacked-mode',
-    title: 'Compact 2-Column Stacking',
-    width: 2480,
-    height: 770,
+    title: 'Compact Mode (Multi-Column & Alternating Sub-Rows)',
+    width: 2100,
+    height: 860,
     signals: {
-      enableStacking: true,
-      zoomLevel: 0.70,
-      panX: 470,
-      panY: -30,
+      layoutMode: 'compact',
+      accordionMode: false,
+      zoomLevel: 0.75,
+      panX: 250,
+      panY: -20,
       expandedIds: '\u001F2\u001F5\u001F6\u001F7\u001F20\u001F21\u001F',
-      collapsedIds: '',
+      collapsedIds: '\u001F',
       focusedId: null,
       focusedAncPath: '',
       hoveredId: null,
