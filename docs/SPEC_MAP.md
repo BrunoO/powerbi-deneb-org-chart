@@ -30,7 +30,7 @@ Quick reference for navigating and safely changing `deneb-org-chart.json` (Vega 
 - `panX`, `panY`, `zoomLevel`, `fitZoom`.
 
 ### Layout / sizing
-- `cardWidth`, `cardHeight`, `nodeSpacingX`, `nodeSpacingY`, `breadthStep`, `depthStep`, `topMargin`, `minCanvasWidth`, `minCanvasHeight`, `width`, `height`, `toolbarOriginX`.
+- `cardWidth`, `cardHeight`, `nodeSpacingX`, `nodeSpacingY`, `breadthStep`, `depthStep`, `topMargin`, `toolbarOriginX` (top-level `width` / `height` omitted so Deneb natively patches container dimensions).
 
 ### Filtering / expand-collapse / focus
 - `extraFilterIdx`, `extraFilterValue`.

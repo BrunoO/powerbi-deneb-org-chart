@@ -29,6 +29,7 @@ const root = path.join(__dirname, '..');
 const specPath = path.join(root, 'deneb-org-chart.json');
 const baseSpec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
 const HIGHLIGHT = '#2563EB';
+const cloneSpec = (w = 1400, h = 550) => ({ width: w, height: h, ...JSON.parse(JSON.stringify(baseSpec)) });
 
 function parseCsv(text) {
   const rows = [];
@@ -312,7 +313,7 @@ async function checkTooltip() {
     issues.push('[tooltip] Redundant UI "Status" field should be removed from tooltip');
 
   try {
-    const spec = JSON.parse(JSON.stringify(baseSpec));
+    const spec = cloneSpec();
     const view = new vega.View(vega.parse(spec), { renderer: 'none' });
     await view.runAsync();
     const cardMark = view.scenegraph().root.items[0].items.find(m => m.name === 'cardBody');
@@ -333,7 +334,7 @@ async function checkTooltip() {
       issues.push('[tooltip] VP tooltip must not contain "Status"');
 
     // Test expanded tree for Level 2+ reporting lines
-    const expSpec = JSON.parse(JSON.stringify(baseSpec));
+    const expSpec = cloneSpec();
     expSpec.signals.find(s => s.name === 'expandAllOverride').value = true;
     const expView = new vega.View(vega.parse(expSpec), { renderer: 'none' });
     await expView.runAsync();
@@ -383,7 +384,7 @@ async function checkAnchor() {
   const fail = (m) => issues.push(`[anchor] ${m}`);
   try {
     const US = String.fromCharCode(31);
-    const spec = JSON.parse(JSON.stringify(baseSpec));
+    const spec = cloneSpec();
     const view = new vega.View(vega.parse(spec), { renderer: 'none' });
     await view.runAsync();
     const pos = (id) => view.data('tree_nodes').find(n => n.id === id);
@@ -429,7 +430,7 @@ async function checkBranchFit() {  // Replicates a card click on a VP with 6 vis
       { ID: '2', ParentID: '1', Name: 'VP', Title: 'v' }
     ];
     for (let i = 0; i < 6; i++) vals.push({ ID: 'L' + i, ParentID: '2', Name: 'Leaf' + i, Title: 't' });
-    const spec = JSON.parse(JSON.stringify(baseSpec));
+    const spec = cloneSpec();
     spec.data.find(d => d.name === 'dataset').values = vals;
     spec.signals.find(s => s.name === 'defaultCollapseDepth').value = 99;
     const view = new vega.View(vega.parse(spec), { renderer: 'none' });
@@ -473,7 +474,7 @@ async function checkExtraFilter() {
       { ID: '6', ParentID: '5', Name: 'B1', Title: 't', 'Extra 2': 'London' },
       { ID: '7', ParentID: '5', Name: 'B2', Title: 't', 'Extra 2': 'London' }
     ];
-    const spec = JSON.parse(JSON.stringify(baseSpec));
+    const spec = cloneSpec();
     spec.data.find(d => d.name === 'dataset').values = vals;
     spec.signals.find(s => s.name === 'defaultCollapseDepth').value = 99;
     const view = new vega.View(vega.parse(spec), { renderer: 'none' });
@@ -504,7 +505,7 @@ async function checkBranchFocus() {
   const issues = [];
   const fail = (m) => issues.push(`[focus] ${m}`);
   try {
-    const spec = JSON.parse(JSON.stringify(baseSpec));
+    const spec = cloneSpec();
     const view = new vega.View(vega.parse(spec), { renderer: 'none' });
     await view.runAsync();
     const nodes = view.data('tree_nodes');
@@ -553,7 +554,7 @@ async function checkFilterPill() {
       { ID: '1', ParentID: null, Name: 'CEO', Title: 'c' },
       { ID: '2', ParentID: '1', Name: 'VP', Title: 'v' }
     ];
-    const specNoExtra = JSON.parse(JSON.stringify(baseSpec));
+    const specNoExtra = cloneSpec();
     specNoExtra.data.find(d => d.name === 'dataset').values = noExtraVals;
     const viewNoExtra = new vega.View(vega.parse(specNoExtra), { renderer: 'none' });
     await viewNoExtra.runAsync();
@@ -577,7 +578,7 @@ async function checkFilterPill() {
       { ID: '1', ParentID: null, Name: 'CEO', Title: 'c' },
       { ID: '2', ParentID: '1', Name: 'VP', Title: 'v', 'Extra 2': 'Dept A' }
     ];
-    const specWithExtra = JSON.parse(JSON.stringify(baseSpec));
+    const specWithExtra = cloneSpec();
     specWithExtra.data.find(d => d.name === 'dataset').values = withExtraVals;
     const viewWithExtra = new vega.View(vega.parse(specWithExtra), { renderer: 'none' });
     await viewWithExtra.runAsync();
@@ -612,7 +613,7 @@ async function checkAccordion() {
 
   try {
     const US = String.fromCharCode(31);
-    const spec = JSON.parse(JSON.stringify(baseSpec));
+    const spec = cloneSpec();
     const view = new vega.View(vega.parse(spec), { renderer: 'none' });
     await view.runAsync();
     const visible = () => new Set(view.data('tree_nodes').map(n => n.id));
@@ -665,6 +666,28 @@ async function checkAccordion() {
     await simulateToggle('2');
     v = visible();
     if (!v.has('5') || !v.has('25')) fail('with accordionMode=false, expanding 2 should keep branch 3/9 open');
+  } catch (e) { fail(`threw: ${String(e.message || e).split('\n')[0]}`); }
+  return issues;
+}
+
+async function checkResponsiveSizing() {
+  const issues = [];
+  const fail = (m) => issues.push(`[sizing] ${m}`);
+  if (baseSpec.width !== undefined || baseSpec.height !== undefined)
+    fail('deneb-org-chart.json must omit top-level width/height so Power BI Deneb auto-patches container dimensions');
+  const sigNames = new Set((baseSpec.signals || []).map(s => s.name));
+  for (const forbidden of ['width', 'height', 'denebContainer']) {
+    if (sigNames.has(forbidden))
+      fail(`signals must not declare "${forbidden}" (interferes with Deneb container patching or throws duplicate signal in Deneb 2.0)`);
+  }
+  try {
+    const view = new vega.View(vega.parse(cloneSpec(1920, 900)), { renderer: 'none' });
+    await view.runAsync();
+    if (view.signal('width') !== 1920 || view.signal('height') !== 900)
+      fail(`expected patched container 1920x900, got ${view.signal('width')}x${view.signal('height')}`);
+    const expectedToolbarX = Math.max(16, Math.round(1920 / 2 - 463));
+    if (view.signal('toolbarOriginX') !== expectedToolbarX)
+      fail(`toolbarOriginX ${view.signal('toolbarOriginX')} != ${expectedToolbarX}`);
   } catch (e) { fail(`threw: ${String(e.message || e).split('\n')[0]}`); }
   return issues;
 }
@@ -768,6 +791,10 @@ async function checkAccordion() {
   total += ac.length;
   console.log(`${ac.length ? '✗' : '✓'} accordion mode pill & runtime sibling-collapse / ancestor-retention behavior`);
   ac.forEach(i => console.log('    ' + i));
+  const rs = await checkResponsiveSizing();
+  total += rs.length;
+  console.log(`${rs.length ? '✗' : '✓'} responsive container sizing (Deneb 1.x & 2.0 auto-patching, no duplicate denebContainer)`);
+  rs.forEach(i => console.log('    ' + i));
   console.log(total ? `\nFAILED: ${total} issue(s)` : '\nAll layout checks passed.');
   process.exit(total ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

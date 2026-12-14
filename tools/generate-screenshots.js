@@ -82,14 +82,14 @@ const scenes = [
 
 function generateHtml(scene) {
   const baseSpec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  baseSpec.width = scene.width;
+  baseSpec.height = scene.height;
 
   baseSpec.signals = baseSpec.signals.map(s => {
-    if (s.name === 'minCanvasWidth') return { ...s, value: scene.width };
-    if (s.name === 'minCanvasHeight') return { ...s, value: scene.height };
     if (scene.signals[s.name] !== undefined) {
       const copy = { ...s };
       copy.value = scene.signals[s.name];
-      if (s.update && !['width', 'height', 'toolbarOriginX', 'activeHighlightId', 'activeHighlightAncPath'].includes(s.name)) {
+      if (s.update && !['toolbarOriginX', 'activeHighlightId', 'activeHighlightAncPath'].includes(s.name)) {
         delete copy.update;
       }
       return copy;

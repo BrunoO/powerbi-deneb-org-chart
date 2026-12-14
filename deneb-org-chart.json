@@ -1,14 +1,12 @@
 {
   "$schema": "https://vega.github.io/schema/vega/v5.json",
-  "description": "Interactive Collapsible Org Chart Visual v1.11.0 for Power BI using Deneb & Vega",
-  "width": 1400,
-  "height": 550,
+  "description": "Interactive Collapsible Org Chart Visual v1.12.0 for Power BI using Deneb & Vega",
   "padding": 15,
   "autosize": "none",
   "signals": [
     {
       "name": "versionId",
-      "value": "v1.11.0",
+      "value": "v1.12.0",
       "description": "Specification version identifier for tracking in Power BI projects"
     },
     {
@@ -362,24 +360,6 @@
       "name": "topMargin",
       "value": 52,
       "description": "Top margin offset reserving space for the top control bar"
-    },
-    {
-      "name": "minCanvasWidth",
-      "value": 1400,
-      "description": "Fixed canvas width in pixels (keeps toolbar centered while panning/zooming)"
-    },
-    {
-      "name": "minCanvasHeight",
-      "value": 550,
-      "description": "Fixed canvas height in pixels"
-    },
-    {
-      "name": "width",
-      "update": "minCanvasWidth"
-    },
-    {
-      "name": "height",
-      "update": "minCanvasHeight"
     },
     {
       "name": "toolbarOriginX",
@@ -4869,10 +4849,11 @@
     }
   ],
   "usermeta": {
-    "version": "1.11.0",
-    "releaseDate": "2026-11-26",
+    "version": "1.12.0",
+    "releaseDate": "2026-12-02",
     "repository": "https://github.com/BrunoO/powerbi-deneb-org-chart",
     "features": [
+      "Responsive Container Sizing (auto-fits Power BI Deneb visual container on Deneb 1.x & 2.0)",
       "Cursor-Anchored Wheel Zoom, Drag-Anywhere Pan & Double-Click Reset",
       "Accordion Mode Toolbar Pill (Auto-Collapse Sibling Branches, Default On)",
       "Unlimited Hierarchy Depth via Vega treeAncestors()",
