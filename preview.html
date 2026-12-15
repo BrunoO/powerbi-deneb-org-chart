@@ -4963,7 +4963,7 @@
       width: Math.max(1000, (chartContainer ? chartContainer.clientWidth - 80 : 1400)),
       height: Math.max(550, window.innerHeight - 220)
     }, spec);
-    vegaEmbed('#vis', previewSpec, { renderer: 'svg', actions: true })
+    vegaEmbed('#vis', previewSpec, { renderer: 'svg', actions: { export: true, source: true, compiled: true, editor: false } })
       .then(result => {
         const container = chartContainer;
         const nodes = result.view.data('tree_nodes');
